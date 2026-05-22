@@ -1,0 +1,16 @@
+[Unit]
+Description=iii Engine
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quickstart
+ExecStart=/home/ubuntu/.local/bin/iii --config config.yaml
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

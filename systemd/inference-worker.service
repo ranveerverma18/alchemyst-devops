@@ -1,0 +1,19 @@
+[Unit]
+Description=iii Inference Worker (Python / Gemma)
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quickstart/workers/inference-worker
+
+Environment="III_URL=ws://10.0.1.10:49134"
+
+ExecStart=/home/ubuntu/quickstart/workers/inference-worker/venv/bin/python inference_worker.py
+Restart=always
+RestartSec=15
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
