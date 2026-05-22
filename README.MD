@@ -1,5 +1,46 @@
 # Distributed Inferencing Prototype — DevOps Internship Assignment
 
+
+### Project Summary
+This project implements a distributed inferencing prototype on Google Cloud Platform using a multi-VM architecture.
+
+The system exposes a public HTTP inference API through an engine VM while isolating model execution inside a private inference VM connected through an internal VPC subnet.
+
+Worker-to-worker communication is handled through the iii RPC framework:
+- a TypeScript caller-worker handles HTTP requests
+- a Python inference-worker performs LLM inference
+
+Terraform was used to provision infrastructure, while systemd services were used to ensure reliable worker orchestration and automatic recovery after reboots.
+
+---
+
+### Tech Stack
+- Google Cloud Platform (Compute Engine, VPC, Firewall Rules)
+- Terraform
+- Python
+- TypeScript / Node.js
+- iii RPC framework
+- systemd
+- TinyLlama-1.1B-Chat-v1.0
+- HuggingFace Transformers
+- Linux (Ubuntu)
+
+---
+
+
+### Key Architecture Decisions
+- The inference worker was isolated onto a private VM to reduce direct internet exposure and create a cleaner scaling boundary for model execution.
+
+- Terraform was chosen for reproducible infrastructure provisioning and simplified teardown/redeployment.
+
+- systemd services were used instead of manual terminal sessions to ensure workers automatically restart after crashes or VM reboots.
+
+- A lightweight TinyLlama model was selected after encountering compatibility issues with Gemma GGUF deployments in the target VM environment.
+
+- The caller-worker and inference-worker were separated to demonstrate RPC-based distributed worker communication.
+
+---
+
 ## Architecture
 
 ```
@@ -103,7 +144,7 @@ alchemyst-devops/
 {
   "result": {
     "response": "<model output>",
-    "success": "You've connected two workers and they're interoperating seamlessly..."
+    "success": "You've connected two workers and they're interoperating seamlessly"
   }
 }
 ```
@@ -124,7 +165,7 @@ curl -X POST "http://136.114.186.146:3111/v1/chat/completions" \
 {
   "result": {
     "response": "2 + 2 = 4",
-    "success": "You've connected two workers and they're interoperating seamlessly, now let's add a few more workers to expand this project's functionality."
+    "success": "You've connected two workers and they're interoperating seamlessly."
   }
 }
 ```
@@ -215,7 +256,7 @@ inference_vm_internal_ip = "10.0.1.20"
 
 ```bash
 ENGINE_IP=$(terraform output -raw engine_vm_public_ip)
-ssh ubuntu@$ENGINE_IP
+ssh ubuntu@$136.114.186.146
 ```
 
 On the engine VM:
@@ -225,6 +266,7 @@ curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
 sudo apt-get install -y nodejs git
 
 pip3 install iii-sdk
+(iii CLI installed via iii-sdk)
 
 git clone https://github.com/Alchemyst-ai/hiring.git
 cp -r hiring/may-2026/devops/quickstart ~/quickstart
@@ -258,7 +300,7 @@ The caller-worker service started successfully using systemd.
 ### Step 4 — Set Up Inference VM
 
 ```bash
-ssh -J ubuntu@$ENGINE_IP ubuntu@10.0.1.20
+ssh -J ubuntu@136.114.186.146 ubuntu@10.0.1.20
 ```
 
 On the inference VM:
@@ -323,7 +365,8 @@ curl -X POST "http://136.114.186.146:3111/v1/chat/completions" \
 
 Successful response returned from the distributed inference API using the public engine endpoint.
 
-![Successful Curl Response](./screenshots/suucessful_curl_cmd.png)
+![Successful Curl Response](./screenshots/curl_cmd.png)
+
 
 ### Tear Down
 
@@ -331,6 +374,20 @@ Successful response returned from the distributed inference API using the public
 cd terraform
 terraform destroy
 ```
+
+---
+
+## Final Outcome
+The distributed inferencing stack was successfully deployed across multiple Google Cloud VMs using private VPC networking and RPC-based worker communication.
+
+The final system supports:
+- public HTTP inference requests
+- distributed worker orchestration
+- private inference execution
+- systemd-based service persistence
+- infrastructure reprovisioning through Terraform
+
+End-to-end inference requests were successfully routed from the public API gateway to the isolated inference worker and returned valid LLM-generated responses.
 
 ---
 
