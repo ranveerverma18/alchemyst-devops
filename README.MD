@@ -256,7 +256,7 @@ inference_vm_internal_ip = "10.0.1.20"
 
 ```bash
 ENGINE_IP=$(terraform output -raw engine_vm_public_ip)
-ssh ubuntu@$136.114.186.146
+ssh ubuntu@136.114.186.146
 ```
 
 On the engine VM:
